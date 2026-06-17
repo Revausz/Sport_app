@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Довгі назви секцій · приклад</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Montserrat',system-ui,sans-serif;background:#F0F2F8;color:#111827;padding:32px 16px 80px;line-height:1.45}
+  .page{max-width:1100px;margin:0 auto}
+  h1{font-size:24px;font-weight:800;margin-bottom:6px;letter-spacing:-0.5px}
+  .lead{color:#4B5563;font-size:14px;max-width:760px;margin-bottom:28px}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  @media(max-width:780px){.grid{grid-template-columns:1fr}}
+
+  .col h2{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+  .col h2.bad{color:#991B1B}
+  .col h2.good{color:#166534}
+  .col .note{font-size:13px;color:#4B5563;margin:10px 2px 18px}
+
+  .phone{
+    width:340px;max-width:100%;
+    background:#fff;border-radius:24px;
+    box-shadow:0 12px 32px -12px rgba(15,23,42,0.18),0 4px 12px -4px rgba(15,23,42,0.08);
+    overflow:hidden;margin:0 auto;
+  }
+
+  /* ── list card ─────────────────────────────────── */
+  .listScreen{padding:14px 14px 18px;background:#F0F2F8}
+  .card{background:#fff;border-radius:16px;padding:12px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,0.04)}
+  .card+.card{margin-top:10px}
+  .thumb{width:64px;height:64px;border-radius:14px;flex-shrink:0;background:linear-gradient(135deg,#E8EFFE 0%,#C7D7FF 100%);display:flex;align-items:center;justify-content:center;font-size:28px}
+  .body{flex:1;min-width:0}
+  .title{font-weight:700;font-size:14px;color:#111827;margin-bottom:2px;line-height:1.25}
+  .meta{font-size:12px;color:#6B7280;margin-bottom:6px}
+  .badges{display:flex;gap:6px;flex-wrap:wrap}
+  .badge{font-size:10px;font-weight:600;padding:3px 7px;border-radius:6px;background:#E8EFFE;color:#1A2B5F}
+  .badge.y{background:#FEF3C7;color:#92680A}
+  .badge.g{background:#DCFCE7;color:#166534}
+
+  /* BAD list: no clamp -> 5 lines stretch the card and break rhythm */
+  .bad .title{overflow:visible}
+
+  /* GOOD list: clamp to 2 lines + ellipsis + retain full name via aria/title */
+  .good .title{
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    word-break:break-word;
+  }
+
+  /* ── detail hero ───────────────────────────────── */
+  .detailHero{
+    height:200px;position:relative;
+    background:
+      linear-gradient(to top,rgba(0,0,0,0.78) 0%,rgba(0,0,0,0.15) 55%,rgba(0,0,0,0) 100%),
+      url('https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&h=400&fit=crop') center/cover;
+  }
+  .detailNav{position:absolute;top:0;left:0;right:0;padding:14px;display:flex;justify-content:space-between;align-items:center}
+  .navBtn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.92);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;font-weight:700;color:#111827}
+  .heroBody{position:absolute;left:0;right:0;bottom:0;padding:14px}
+  .heroTitle{font-weight:800;color:#fff;line-height:1.18;letter-spacing:-0.3px;text-shadow:0 1px 2px rgba(0,0,0,0.35)}
+  .heroSub{font-size:12px;color:rgba(255,255,255,0.85);margin-top:4px}
+
+  /* BAD detail: huge font + no wrap behaviour -> overflows */
+  .bad .heroTitle{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* GOOD detail: full name shown, allowed to wrap up to 3 lines, font auto-scales via clamp() */
+  .good .heroTitle{
+    font-size:clamp(15px,4.6vw,20px);
+    display:-webkit-box;
+    -webkit-line-clamp:3;
+    line-clamp:3;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    word-break:break-word;
+    text-wrap:pretty;
+  }
+
+  /* annotation pill */
+  .anno{margin:10px 4px 0;font-size:12px;color:#4B5563;display:flex;gap:6px;align-items:flex-start;line-height:1.45}
+  .dot{flex-shrink:0;width:6px;height:6px;border-radius:50%;background:#9CA3AF;margin-top:6px}
+  .dot.r{background:#DC2626}
+  .dot.g{background:#16A34A}
+
+  .rules{
+    margin-top:40px;background:#fff;border-radius:16px;padding:22px 24px;
+    box-shadow:0 1px 2px rgba(15,23,42,0.04);
+  }
+  .rules h3{font-size:15px;font-weight:700;margin-bottom:12px}
+  .rules ul{list-style:none;display:grid;gap:10px}
+  .rules li{font-size:13px;color:#374151;display:flex;gap:10px}
+  .rules li b{color:#111827}
+  .rules code{background:#F3F4F6;padding:1px 5px;border-radius:4px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+  .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:0.5px;padding:2px 7px;border-radius:999px;background:#E8EFFE;color:#1A2B5F;text-transform:uppercase;margin-right:6px;vertical-align:1px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Довгі назви секцій · приклад і рекомендація</h1>
+  <p class="lead">
+    Реальні назви у спорткомітетах подекуди довгі: «Комунальний заклад спеціалізована дитячо-юнацька спортивна школа олімпійського резерву з художньої гімнастики імені Дерюгіних, відділення №2». Розберемо, що з цим робити у двох місцях — у картці в списку секцій і в шапці екрана секції.
+  </p>
+
+  <div class="grid">
+
+    <!-- ── BAD ─────────────────────────────────────────── -->
+    <div class="col">
+      <h2 class="bad">⚠ Як НЕ треба</h2>
+
+      <div class="phone bad">
+        <div class="listScreen">
+          <div class="card">
+            <div class="thumb">⛹️</div>
+            <div class="body">
+              <h3 class="title">Комунальний заклад спеціалізована дитячо-юнацька спортивна школа олімпійського резерву з художньої гімнастики імені Дерюгіних, відділення №2</h3>
+              <div class="meta"><b>Київ</b> · вул. Володимирська 51</div>
+              <div class="badges">
+                <span class="badge">Гімнастика</span>
+                <span class="badge y">450 грн/міс</span>
+                <span class="badge g">Набір відкрито</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="thumb">⚽</div>
+            <div class="body">
+              <h3 class="title">ДЮСШ «Динамо»</h3>
+              <div class="meta"><b>Київ</b> · вул. Грушевського 3</div>
+              <div class="badges"><span class="badge">Футбол</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detailHero bad">
+          <div class="detailNav">
+            <button class="navBtn" aria-hidden="true">←</button>
+            <button class="navBtn" aria-hidden="true">⋯</button>
+          </div>
+          <div class="heroBody">
+            <div class="heroTitle">Комунальний заклад спеціалізована дитячо-юнацька спортивна школа олімпійського резерву з художньої гімнастики імені Дерюгіних, відділення №2</div>
+            <div class="heroSub">КП «Спортивна школа №7»</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="anno"><span class="dot r"></span><span><b>Картка</b> розтягнулась на 5+ рядків — ламає вертикальний ритм і висоту сусідніх карток, користувач не може швидко сканувати список.</span></div>
+      <div class="anno"><span class="dot r"></span><span><b>Hero</b> просто обрізаний «…» в один рядок — користувач, який зайшов на сторінку секції, втрачає головну інформацію, заради якої прийшов.</span></div>
+      <div class="anno"><span class="dot r"></span><span>Якщо <code>aria-label</code> відсутній — скрінрідер прочитає тільки видимий обрізок (втрата контенту → <b>WCAG 1.3.1</b>).</span></div>
+    </div>
+
+    <!-- ── GOOD ────────────────────────────────────────── -->
+    <div class="col">
+      <h2 class="good">✓ Як треба</h2>
+
+      <div class="phone good">
+        <div class="listScreen">
+          <button class="card" type="button"
+            aria-label="Комунальний заклад спеціалізована дитячо-юнацька спортивна школа олімпійського резерву з художньої гімнастики імені Дерюгіних, відділення №2. Гімнастика, Київ, 450 грн на місяць, набір відкрито.">
+            <div class="thumb" aria-hidden="true">⛹️</div>
+            <div class="body">
+              <h3 class="title"
+                 title="Комунальний заклад спеціалізована дитячо-юнацька спортивна школа олімпійського резерву з художньої гімнастики імені Дерюгіних, відділення №2">
+                Комунальний заклад спеціалізована дитячо-юнацька спортивна школа олімпійського резерву з художньої гімнастики імені Дерюгіних, відділення №2
+              </h3>
+              <div class="meta"><b>Київ</b> · вул. Володимирська 51</div>
+              <div class="badges">
+                <span class="badge">Гімнастика</span>
+                <span class="badge y">450 грн/міс</span>
+                <span class="badge g">Набір відкрито</span>
+              </div>
+            </div>
+          </button>
+          <div class="card">
+            <div class="thumb" aria-hidden="true">⚽</div>
+            <div class="body">
+              <h3 class="title">ДЮСШ «Динамо»</h3>
+              <div class="meta"><b>Київ</b> · вул. Грушевського 3</div>
+              <div class="badges"><span class="badge">Футбол</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detailHero good">
+          <div class="detailNav">
+            <button class="navBtn" aria-label="Назад">←</button>
+            <button class="navBtn" aria-label="Поділитися">⋯</button>
+          </div>
+          <div class="heroBody">
+            <h1 class="heroTitle">Комунальний заклад спеціалізована ДЮСШ олімпійського резерву з художньої гімнастики ім. Дерюгіних, відділення №2</h1>
+            <div class="heroSub">КП «Спортивна школа №7» · Гімнастика</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="anno"><span class="dot g"></span><span><b>Картка:</b> <code>-webkit-line-clamp:2</code> + еліпсис → ритм списку зберігається.</span></div>
+      <div class="anno"><span class="dot g"></span><span>Повна назва доступна <b>скрінрідерам</b> через <code>aria-label</code> на кнопці-картці і <b>наведенням миші</b> через <code>title</code> на заголовку.</span></div>
+      <div class="anno"><span class="dot g"></span><span><b>Hero:</b> назва показана <b>повністю</b> (це сторінка-призначення), шрифт автомасштабується через <code>clamp()</code>, до 3 рядків, текст <code>text-wrap:pretty</code> для рівних рядків.</span></div>
+      <div class="anno"><span class="dot g"></span><span>На рівні даних — короткий <b>«shortName»</b> для списку, повний <b>«fullName»</b> для деталі (опційно).</span></div>
+    </div>
+  </div>
+
+  <!-- ── Rules block ───────────────────────────────────── -->
+  <div class="rules">
+    <h3>Правила, на які спираємось</h3>
+    <ul>
+      <li><span class="tag">WCAG 1.3.1</span><span><b>Info &amp; Relationships.</b> Якщо текст обрізаний візуально — повна версія обов'язково має бути в accessible name (<code>aria-label</code>) або поряд як текст. Інакше скрінрідер «втрачає» контент.</span></li>
+      <li><span class="tag">WCAG 1.4.10</span><span><b>Reflow.</b> Не можна вмикати горизонтальний скрол на 320 CSS px. Тому ніяких <code>white-space:nowrap</code> на довгих заголовках без обрізки.</span></li>
+      <li><span class="tag">WCAG 1.4.4</span><span><b>Resize text 200%.</b> Layout має витримати збільшення шрифту. Використовуємо <code>line-height ≥ 1.2</code>, відносний шрифт, <code>word-break:break-word</code>.</span></li>
+      <li><span class="tag">WCAG 2.5.3</span><span><b>Label in Name.</b> Видимий текст (нехай обрізаний) має збігатися з початком <code>aria-label</code> — користувач голосового керування скаже «Натисни ‘Комунальний заклад…'» і команда спрацює.</span></li>
+      <li><span class="tag">Нільсен #4</span><span><b>Consistency.</b> Усі картки списку — однакової висоти/щільності, незалежно від довжини імені. Скан очима не «спотикається».</span></li>
+      <li><span class="tag">Нільсен #8</span><span><b>Aesthetic &amp; minimalist.</b> У списку показуємо тільки те, що допомагає вибрати; повну юридичну назву — на сторінці-деталі, де є простір.</span></li>
+      <li><span class="tag">Нільсен #10</span><span><b>Help &amp; documentation.</b> Користувач, який таки доскролив до деталі, має побачити повну офіційну назву — без неї він не зможе впізнати установу у листі чи договорі.</span></li>
+    </ul>
+  </div>
+
+  <div class="rules" style="margin-top:18px">
+    <h3>Конкретні пороги (для цього прототипу)</h3>
+    <ul>
+      <li><span class="tag">Список</span><span>Картка: <b>2 рядки макс</b>, <code>-webkit-line-clamp:2</code>, шрифт 14px / line-height 1.25 → вміщає ~46 символів × 2 = ~92 знаки.</span></li>
+      <li><span class="tag">Деталь</span><span>Hero: <b>3 рядки макс</b>, шрифт <code>clamp(15px, 4.6vw, 20px)</code> → авто-зменшення на дуже довгих назвах; кращі рядки через <code>text-wrap:pretty</code>.</span></li>
+      <li><span class="tag">Дані</span><span>Якщо назва > 80 символів — у CMS адмін підказку «введіть коротку назву для списку» (опційне поле <code>shortName</code>).</span></li>
+      <li><span class="tag">A11y</span><span>На <code>&lt;Card&gt;</code> — <code>aria-label</code> з повною назвою. На <code>&lt;h3&gt;</code> — <code>title</code> з повною назвою (нативний tooltip на десктопі).</span></li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

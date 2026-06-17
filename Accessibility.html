@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Accessibility — Аудит прототипу «Цифровий спорт»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --primary: #1A2B5F;
+    --primary-light: #EEF1FA;
+    --bg: #F0F2F5;
+    --card: #FFFFFF;
+    --text: #18191A;
+    --text-sec: #525E70;
+    --border: #E3E8F0;
+    --crit: #B91C1C;
+    --crit-bg: #FEE7E7;
+    --warn: #B45309;
+    --warn-bg: #FEF3D7;
+    --info: #1046C8;
+    --info-bg: #EBF1FF;
+    --ok: #0E8442;
+    --ok-bg: #DCFCE7;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Montserrat', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Layout ──────────────────────────────────────── */
+  .page {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 48px 32px 96px;
+  }
+
+  /* ── Document header ─────────────────────────────── */
+  .doc-head {
+    background: linear-gradient(135deg, #1A2B5F 0%, #0A2E8A 100%);
+    color: #fff;
+    border-radius: 24px;
+    padding: 40px 40px 36px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .doc-head::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .doc-head::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; right: 100px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .doc-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .doc-title {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .doc-subtitle {
+    font-size: 15px;
+    color: rgba(255,255,255,0.78);
+    max-width: 580px;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 24px;
+  }
+  .doc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 32px;
+    position: relative;
+    z-index: 1;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+  }
+  .doc-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .doc-meta-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+  }
+  .doc-meta-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  /* ── Summary cards ───────────────────────────────── */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  .stat {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 20px 18px;
+  }
+  .stat-num {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 6px;
+    letter-spacing: -1px;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-sec);
+    font-weight: 600;
+  }
+  .stat.crit .stat-num { color: var(--crit); }
+  .stat.warn .stat-num { color: var(--warn); }
+  .stat.info .stat-num { color: var(--info); }
+  .stat.ok .stat-num { color: var(--ok); }
+
+  /* ── Section ─────────────────────────────────────── */
+  section {
+    background: var(--card);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    padding: 32px 32px 8px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(26,43,95,0.04);
+  }
+  .sec-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 4px;
+  }
+  .sev-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 6px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .sev-badge.crit { background: var(--crit-bg); color: var(--crit); }
+  .sev-badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .sev-badge.info { background: var(--info-bg); color: var(--info); }
+  .sev-badge.ok   { background: var(--ok-bg);   color: var(--ok);   }
+  .sev-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .sec-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .sec-sub {
+    margin-top: 6px;
+    margin-bottom: 22px;
+    font-size: 14px;
+    color: var(--text-sec);
+  }
+
+  /* ── Issue card ──────────────────────────────────── */
+  .issue {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 16px;
+    padding: 18px 0;
+    border-top: 1px solid var(--border);
+  }
+  .issue:first-of-type { border-top: none; }
+  .issue-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text-sec);
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  section.crit .issue-num { background: var(--crit-bg); color: var(--crit); }
+  section.warn .issue-num { background: var(--warn-bg); color: var(--warn); }
+  section.info .issue-num { background: var(--info-bg); color: var(--info); }
+  section.ok   .issue-num { background: var(--ok-bg);   color: var(--ok);   }
+
+  .issue-body { min-width: 0; }
+  .issue-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.35;
+    margin-bottom: 8px;
+  }
+  .issue-where {
+    font-size: 13px;
+    color: var(--text-sec);
+    margin-bottom: 12px;
+  }
+  .issue-where b {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .issue-fix {
+    background: var(--bg);
+    border-left: 3px solid var(--primary);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .issue-fix-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--text-sec);
+    margin-bottom: 6px;
+  }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    background: rgba(26,43,95,0.07);
+    color: var(--primary);
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .issue-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--primary-light);
+    color: var(--primary);
+    white-space: nowrap;
+  }
+  .tag.wcag { background: #FEF3D7; color: #92680A; }
+  .tag.dstu { background: #FDEDEF; color: #B91C1C; }
+  .tag.ratio {
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--text-sec);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── Color contrast table ────────────────────────── */
+  .contrast-table {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  .ct-row {
+    display: grid;
+    grid-template-columns: 1fr 110px 110px 90px;
+    align-items: center;
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    gap: 12px;
+  }
+  .ct-row:first-child {
+    border-top: none;
+    background: var(--bg);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-sec);
+    padding: 10px 16px;
+  }
+  .ct-sample {
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    text-align: center;
+  }
+  .ct-ratio {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+  .ct-status {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 6px;
+    text-align: center;
+  }
+  .ct-status.pass { background: var(--ok-bg); color: var(--ok); }
+  .ct-status.fail { background: var(--crit-bg); color: var(--crit); }
+
+  /* ── Roadmap ─────────────────────────────────────── */
+  .roadmap {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .sprint {
+    background: var(--card);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    padding: 22px;
+  }
+  .sprint-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-sec);
+    margin-bottom: 6px;
+  }
+  .sprint-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .sprint-eta {
+    font-size: 12px;
+    color: var(--text-sec);
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sprint ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sprint li {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 6px;
+  }
+  .sprint.crit-stripe { border-left: 4px solid var(--crit); }
+  .sprint.warn-stripe { border-left: 4px solid var(--warn); }
+  .sprint.info-stripe { border-left: 4px solid var(--info); }
+
+  /* ── Footer ──────────────────────────────────────── */
+  .doc-foot {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    font-size: 12px;
+    color: var(--text-sec);
+  }
+  .doc-foot b { color: var(--text); }
+
+  h3.subhead {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--text-sec);
+    margin-bottom: 16px;
+  }
+
+  /* ── Responsive ──────────────────────────────────── */
+  @media (max-width: 720px) {
+    .page { padding: 24px 16px 64px; }
+    .doc-head { padding: 28px 24px; border-radius: 18px; }
+    .doc-title { font-size: 26px; }
+    .summary { grid-template-columns: repeat(2, 1fr); }
+    .roadmap { grid-template-columns: 1fr; }
+    section { padding: 22px 20px 4px; border-radius: 16px; }
+    .sec-title { font-size: 18px; }
+    .ct-row { grid-template-columns: 1fr 90px 70px; font-size: 12px; }
+    .ct-row > :nth-child(3) { display: none; }
+  }
+
+  /* ── Print ──────────────────────────────────────── */
+  @media print {
+    body { background: #fff; }
+    .page { padding: 0; max-width: none; }
+    section, .sprint, .stat { box-shadow: none; break-inside: avoid; }
+    .doc-head { break-after: avoid; }
+    .issue { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- ── Header ───────────────────────────────────── -->
+    <header class="doc-head">
+      <div class="doc-eyebrow">Аудит відповідності · WCAG 2.1 AA · ДСТУ EN 301 549</div>
+      <h1 class="doc-title">Доступність прототипу<br>«Цифровий спорт»</h1>
+      <p class="doc-subtitle">Перелік дефектів і рекомендацій до релізу публічного сервісу від імені державного органу. Перевірка проти європейського стандарту EN 301 549, обов'язкового для держструктур України.</p>
+      <div class="doc-meta">
+        <div class="doc-meta-item">
+          <span class="doc-meta-label">Об'єкт</span>
+          <span class="doc-meta-value">MVP, iOS-прототип</span>
+        </div>
+        <div class="doc-meta-item">
+          <span class="doc-meta-label">Стандарти</span>
+          <span class="doc-meta-value">WCAG 2.1 AA · EN 301 549</span>
+        </div>
+        <div class="doc-meta-item">
+          <span class="doc-meta-label">Дата перевірки</span>
+          <span class="doc-meta-value">17 травня 2026</span>
+        </div>
+        <div class="doc-meta-item">
+          <span class="doc-meta-label">Статус</span>
+          <span class="doc-meta-value">Потребує виправлень</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── Summary stats ────────────────────────────── -->
+    <div class="summary">
+      <div class="stat crit">
+        <div class="stat-num">8</div>
+        <div class="stat-label">Критичних (Level A)</div>
+      </div>
+      <div class="stat warn">
+        <div class="stat-num">9</div>
+        <div class="stat-label">Серйозних (Level AA)</div>
+      </div>
+      <div class="stat info">
+        <div class="stat-num">3</div>
+        <div class="stat-label">Розмір зон натискання</div>
+      </div>
+      <div class="stat ok">
+        <div class="stat-num">5</div>
+        <div class="stat-label">Вже добре</div>
+      </div>
+    </div>
+
+    <!-- ── Critical issues ─────────────────────────── -->
+    <section class="crit">
+      <div class="sec-head">
+        <span class="sev-badge crit"><span class="sev-dot"></span>Критично · Level A</span>
+      </div>
+      <h2 class="sec-title">Базові порушення доступності</h2>
+      <p class="sec-sub">Без цих виправлень застосунок не пройде формальну перевірку держстандарту. Це не косметика — це блокери релізу.</p>
+
+      <div class="issue">
+        <div class="issue-num">01</div>
+        <div class="issue-body">
+          <div class="issue-title">Картки, рядки, ярлики «Усі →» не доступні з клавіатури</div>
+          <div class="issue-where">Використовується <code>&lt;div onClick&gt;</code> замість кнопки — користувач клавіатури не може ні зосередитись, ні активувати елемент.<br><b>Де:</b> усі екрани (Card, рядки локацій, фото-плитки, рядки тренерів)</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Замінити на <code>&lt;button&gt;</code> або додати <code>role="button"</code>, <code>tabIndex={0}</code> та обробник <code>onKeyDown</code> для Enter/Space.
+          </div>
+          <div class="issue-meta">
+            <span class="tag wcag">WCAG 2.1.1</span>
+            <span class="tag wcag">WCAG 4.1.2</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">02</div>
+        <div class="issue-body">
+          <div class="issue-title">Іконкові кнопки без імен для скрін-рідерів</div>
+          <div class="issue-where"><b>Де:</b> дзвоник у хедері, телефон у BackHeader, кнопка фільтрів, профіль, ←/→ у лайтбоксі, хрестики закриття. Скрін-рідер озвучує «кнопка» без вказівки, що вона робить.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Додати <code>aria-label="Сповіщення"</code>, <code>aria-label="Зателефонувати"</code>, <code>aria-label="Назад"</code> кожній іконковій кнопці.
+          </div>
+          <div class="issue-meta">
+            <span class="tag wcag">WCAG 4.1.2</span>
+            <span class="tag wcag">WCAG 2.4.4</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">03</div>
+        <div class="issue-body">
+          <div class="issue-title">Поля пошуку без мітки <code>&lt;label&gt;</code></div>
+          <div class="issue-where"><code>placeholder</code> не є міткою — NVDA та JAWS озвучують, а VoiceOver мовчить. <b>Де:</b> SearchBar на всіх екранах, поля авторизації.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Додати <code>&lt;label htmlFor&gt;</code> (візуально приховану через <code>clip-path</code>) або <code>aria-label="Пошук секцій"</code>.
+          </div>
+          <div class="issue-meta">
+            <span class="tag wcag">WCAG 3.3.2</span>
+            <span class="tag wcag">WCAG 1.3.1</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">04</div>
+        <div class="issue-body">
+          <div class="issue-title">Немає семантичних заголовків</div>
+          <div class="issue-where">Усі H1/H2 зроблені через <code>&lt;div&gt;</code> з <code>font-weight: 800</code>. Користувач скрін-рідера не може перейти по заголовках екрана.<br><b>Де:</b> «Цифровий спорт», «Секції», «Найближчі змагання», назви карток секцій.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Назва екрана — <code>&lt;h1&gt;</code>, заголовки секцій — <code>&lt;h2&gt;</code>, назви карток — <code>&lt;h3&gt;</code>. Стилі стилізувати через CSS, не міняти семантику.
+          </div>
+          <div class="issue-meta">
+            <span class="tag wcag">WCAG 1.3.1</span>
+            <span class="tag wcag">WCAG 2.4.6</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">05</div>
+        <div class="issue-body">
+          <div class="issue-title">Немає landmark-структури</div>
+          <div class="issue-where">Скрін-рідери не розуміють, де навігація, де основний контент, де хедер. Користувач не може перейти до «головного» одним натисканням.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Обгорнути таб-бар у <code>&lt;nav aria-label="Основна навігація"&gt;</code>, контент екрана — у <code>&lt;main&gt;</code>, шапку — у <code>&lt;header&gt;</code>.
+          </div>
+          <div class="issue-meta">
+            <span class="tag wcag">WCAG 1.3.1</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">06</div>
+        <div class="issue-body">
+          <div class="issue-title">Декоративні іконки та emoji озвучуються скрін-рідером</div>
+          <div class="issue-where">Emoji ⚽🏊🏆📍 та декоративні SVG читаються як «м'яч», «стадіон» поряд із текстовою міткою — дублювання і шум.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Декоративні SVG: <code>aria-hidden="true"</code>. Emoji в кнопках швидких дій: обгорнути <code>&lt;span aria-hidden="true"&gt;⚽&lt;/span&gt;</code> (текстова мітка вже є).
+          </div>
+          <div class="issue-meta">
+            <span class="tag wcag">WCAG 1.1.1</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">07</div>
+        <div class="issue-body">
+          <div class="issue-title">Невидимий стан фокусу клавіатури</div>
+          <div class="issue-where">Користувач, який рухається Tab'ом, не бачить, на якому елементі він знаходиться.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Глобальний стиль: <code>*:focus-visible { outline: 2px solid #1A2B5F; outline-offset: 2px; }</code>
+          </div>
+          <div class="issue-meta">
+            <span class="tag wcag">WCAG 2.4.7</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">08</div>
+        <div class="issue-body">
+          <div class="issue-title">Шрифт 7–10 px у бейджах релізів та табах</div>
+          <div class="issue-where"><b>Де:</b> бейджі «Реліз 1/2/3/4» (7 px), таб-бар (10 px). Нечитаємо для людей зі зниженим зором.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Мінімум 12 px для будь-якого тексту в держсервісі. Бейджі релізів краще прибрати з продакшну або винести в tooltip.
+          </div>
+          <div class="issue-meta">
+            <span class="tag wcag">WCAG 1.4.4</span>
+            <span class="tag dstu">ДСТУ 9.2</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Serious issues — color contrast ────────── -->
+    <section class="warn">
+      <div class="sec-head">
+        <span class="sev-badge warn"><span class="sev-dot"></span>Серйозно · Level AA</span>
+      </div>
+      <h2 class="sec-title">Кольоровий контраст</h2>
+      <p class="sec-sub">Перевірка пар «текст / фон» з палітри прототипу. AA-стандарт: ≥ 4.5:1 для звичайного тексту, ≥ 3.0:1 для крупного (≥ 18 pt) та UI-елементів.</p>
+
+      <div class="contrast-table">
+        <div class="ct-row">
+          <div>Пара</div>
+          <div>Приклад</div>
+          <div>Коефіцієнт</div>
+          <div>AA</div>
+        </div>
+        <div class="ct-row">
+          <div><b>Вторинний текст</b> <code>#6C7A8D</code> на фоні <code>#F0F2F5</code></div>
+          <div class="ct-sample" style="background:#F0F2F5; color:#6C7A8D;">Аа Бб</div>
+          <div class="ct-ratio" style="color:var(--crit)">3.90 : 1</div>
+          <div class="ct-status fail">Fail</div>
+        </div>
+        <div class="ct-row">
+          <div><b>Вторинний текст</b> <code>#6C7A8D</code> на картці <code>#FFFFFF</code></div>
+          <div class="ct-sample" style="background:#fff; color:#6C7A8D; border:1px solid var(--border);">Аа Бб</div>
+          <div class="ct-ratio" style="color:var(--crit)">4.37 : 1</div>
+          <div class="ct-status fail">Fail</div>
+        </div>
+        <div class="ct-row">
+          <div><b>Білий на зеленому</b> <code>#FFF</code> на <code>#25B05B</code> · «Набір відкрито»</div>
+          <div class="ct-sample" style="background:#25B05B; color:#fff;">✓ Набір</div>
+          <div class="ct-ratio" style="color:var(--crit)">2.82 : 1</div>
+          <div class="ct-status fail">Fail</div>
+        </div>
+        <div class="ct-row">
+          <div><b>Червоний</b> <code>#E04B5A</code> на <code>#FDEDEF</code> · «Набір закрито»</div>
+          <div class="ct-sample" style="background:#FDEDEF; color:#E04B5A;">✗ Закрито</div>
+          <div class="ct-ratio" style="color:var(--crit)">3.48 : 1</div>
+          <div class="ct-status fail">Fail</div>
+        </div>
+        <div class="ct-row">
+          <div><b>Основний текст</b> <code>#18191A</code> на картці <code>#FFFFFF</code></div>
+          <div class="ct-sample" style="background:#fff; color:#18191A; border:1px solid var(--border);">Аа Бб</div>
+          <div class="ct-ratio" style="color:var(--ok)">17.61 : 1</div>
+          <div class="ct-status pass">Pass</div>
+        </div>
+        <div class="ct-row">
+          <div><b>Primary</b> <code>#1A2B5F</code> на білому</div>
+          <div class="ct-sample" style="background:#fff; color:#1A2B5F; border:1px solid var(--border);">Аа Бб</div>
+          <div class="ct-ratio" style="color:var(--ok)">13.51 : 1</div>
+          <div class="ct-status pass">Pass</div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">09</div>
+        <div class="issue-body">
+          <div class="issue-title">Затемнити вторинний текст</div>
+          <div class="issue-where">Поточний <code>#6C7A8D</code> дає 3.90:1 на бекграунді — фейл AA.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Замінити на <code>#525E70</code> (≈ 5.0:1) або <code>#4A5568</code> (≈ 6.0:1).
+          </div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">10</div>
+        <div class="issue-body">
+          <div class="issue-title">Затемнити зелений «успіху»</div>
+          <div class="issue-where">Білий на <code>#25B05B</code> — 2.82:1, фейл навіть для крупного тексту.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            <code>#0E8442</code> (5.0:1) для всіх місць, де поверх лежить білий текст. Або робити текст темним на світло-зеленому.
+          </div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">11</div>
+        <div class="issue-body">
+          <div class="issue-title">Затемнити «небезпечний» червоний</div>
+          <div class="issue-where"><code>#E04B5A</code> на <code>#FDEDEF</code> — 3.48:1.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            <code>#B91C1C</code> на <code>#FDEDEF</code> дає 6.4:1.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Other AA issues ─────────────────────────── -->
+    <section class="warn">
+      <div class="sec-head">
+        <span class="sev-badge warn"><span class="sev-dot"></span>Серйозно · Level AA</span>
+      </div>
+      <h2 class="sec-title">Інші вимоги AA</h2>
+
+      <div class="issue">
+        <div class="issue-num">12</div>
+        <div class="issue-body">
+          <div class="issue-title">Текст 11 px — нижче рекомендованого мінімуму</div>
+          <div class="issue-where"><b>Де:</b> назви локацій, бейджі, мета-інформація. Мінімум 12 px, бажано 14 px.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Підняти до 12–13 px мінімум; зменшити щільність інших елементів.
+          </div>
+          <div class="issue-meta"><span class="tag wcag">WCAG 1.4.4</span></div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">13</div>
+        <div class="issue-body">
+          <div class="issue-title">Глобальне <code>scrollbar-width: none</code></div>
+          <div class="issue-where">Користувачі зі зниженим зором не бачать наявність прокрутки — індикатор скролу був важливим візуальним підказом.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Прибрати глобально, або принаймні показувати <code>:hover</code>/при русі.
+          </div>
+          <div class="issue-meta"><span class="tag wcag">WCAG 1.4.13</span></div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">14</div>
+        <div class="issue-body">
+          <div class="issue-title">Поля без <code>autocomplete</code></div>
+          <div class="issue-where"><b>Де:</b> авторизація на екрані «Більше». Користувачі менеджерів паролів та автозаповнення не отримують підказки.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Додати <code>autocomplete="tel"</code>, <code>autocomplete="email"</code>, <code>autocomplete="given-name"</code> тощо.
+          </div>
+          <div class="issue-meta"><span class="tag wcag">WCAG 1.3.5</span></div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">15</div>
+        <div class="issue-body">
+          <div class="issue-title">Анімації без <code>prefers-reduced-motion</code></div>
+          <div class="issue-where">Card press scale, transition на іконках — не вимикаються для людей з вестибулярними розладами.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            <code>@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }</code>
+          </div>
+          <div class="issue-meta"><span class="tag wcag">WCAG 2.3.3</span></div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">16</div>
+        <div class="issue-body">
+          <div class="issue-title">Лайтбокс не є модальним діалогом</div>
+          <div class="issue-where">Немає <code>role="dialog"</code>, фокус не захоплюється всередині, Esc не закриває. <b>Де:</b> галерея фото секції.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            <code>role="dialog" aria-modal="true" aria-label="Перегляд фото"</code>, focus-trap, обробник <code>Escape</code>, повернення фокусу на елемент, що відкрив діалог.
+          </div>
+          <div class="issue-meta"><span class="tag wcag">WCAG 2.1.2</span></div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">17</div>
+        <div class="issue-body">
+          <div class="issue-title">Карти Leaflet — перевірити клавіатурне керування</div>
+          <div class="issue-where">Маркери мають бути досяжні з Tab та активуватись Enter. Текстова альтернатива (список локацій) уже є — це добре.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Переконатися, що <code>markerOptions.keyboard: true</code> та <code>title</code>/<code>alt</code> на маркерах. Додати інструкцію для скрін-рідера про доступний список нижче.
+          </div>
+          <div class="issue-meta"><span class="tag wcag">WCAG 2.1.1</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Touch targets ───────────────────────────── -->
+    <section class="info">
+      <div class="sec-head">
+        <span class="sev-badge info"><span class="sev-dot"></span>Розміри · WCAG 2.5.5</span>
+      </div>
+      <h2 class="sec-title">Розмір зон натискання</h2>
+      <p class="sec-sub">ДСТУ та WCAG 2.2 вимагають мінімум <b>44 × 44 px</b> для будь-якого інтерактивного елемента. У прототипі багато елементів менші.</p>
+
+      <div class="issue">
+        <div class="issue-num">18</div>
+        <div class="issue-body">
+          <div class="issue-title">Іконкові кнопки 36 × 36 px</div>
+          <div class="issue-where"><b>Де:</b> кнопка «Назад», профіль, дзвоник у шапці. На 8 px менше необхідного.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Збільшити до 44 × 44 px, або залишити візуальний розмір 36 і додати невидимий <code>padding: 4px</code> з негативним <code>margin</code>.
+          </div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">19</div>
+        <div class="issue-body">
+          <div class="issue-title">Фільтр-чипи висотою ~30 px</div>
+          <div class="issue-where"><b>Де:</b> «Усі», «Київ», «Харків» у фільтрах міст; FilterChip на екрані фільтрів.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Збільшити вертикальний <code>padding</code> до 12 px, мінімум 44 px висоти.
+          </div>
+        </div>
+      </div>
+
+      <div class="issue">
+        <div class="issue-num">20</div>
+        <div class="issue-body">
+          <div class="issue-title">Стрілки лайтбоксу та мініатюри</div>
+          <div class="issue-where">Стрілки ←/→ та мініатюри у нижньому ряді — менше 44 px.</div>
+          <div class="issue-fix">
+            <span class="issue-fix-label">Як виправити</span>
+            Розширити hit-area, мініатюри 48 × 36 px → 48 × 48 px з більшим простором.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Already good ────────────────────────────── -->
+    <section class="ok">
+      <div class="sec-head">
+        <span class="sev-badge ok"><span class="sev-dot"></span>Що вже добре</span>
+      </div>
+      <h2 class="sec-title">Сильні сторони прототипу</h2>
+
+      <div class="issue">
+        <div class="issue-num">✓</div>
+        <div class="issue-body">
+          <div class="issue-title"><code>&lt;html lang="uk"&gt;</code> встановлено коректно</div>
+          <div class="issue-where">Скрін-рідери одразу обирають українську вимову.</div>
+        </div>
+      </div>
+      <div class="issue">
+        <div class="issue-num">✓</div>
+        <div class="issue-body">
+          <div class="issue-title">Більшість зображень мають змістовний <code>alt</code></div>
+          <div class="issue-where">Фото тренерів, обкладинки секцій, sport-іконки — підписані.</div>
+        </div>
+      </div>
+      <div class="issue">
+        <div class="issue-num">✓</div>
+        <div class="issue-body">
+          <div class="issue-title">Кнопки таб-бару — справжні <code>&lt;button&gt;</code></div>
+          <div class="issue-where">Доступні з клавіатури, мають правильний фокус.</div>
+        </div>
+      </div>
+      <div class="issue">
+        <div class="issue-num">✓</div>
+        <div class="issue-body">
+          <div class="issue-title">Основний текст має чудовий контраст (17.6 : 1)</div>
+          <div class="issue-where"><code>#18191A</code> на <code>#FFFFFF</code> перевищує AAA-стандарт у 2.5 рази.</div>
+        </div>
+      </div>
+      <div class="issue">
+        <div class="issue-num">✓</div>
+        <div class="issue-body">
+          <div class="issue-title">Колір не є єдиним носієм інформації</div>
+          <div class="issue-where">Бейджі «Набір відкрито/закрито» супроводжуються символами ✓/✗ — добре.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Roadmap ──────────────────────────────────── -->
+    <h3 class="subhead">Пріоритезований план</h3>
+    <div class="roadmap">
+      <div class="sprint crit-stripe">
+        <div class="sprint-num">Спринт 1</div>
+        <div class="sprint-title">Блокери релізу</div>
+        <div class="sprint-eta">~3 дні роботи · обов'язково</div>
+        <ul>
+          <li>№1</li><li>№2</li><li>№3</li><li>№4</li><li>№5</li>
+          <li>№6</li><li>№7</li><li>№9</li><li>№10</li>
+        </ul>
+      </div>
+      <div class="sprint warn-stripe">
+        <div class="sprint-num">Спринт 2</div>
+        <div class="sprint-title">Повна AA-відповідність</div>
+        <div class="sprint-eta">~5 днів роботи</div>
+        <ul>
+          <li>№11</li><li>№12</li><li>№15</li><li>№16</li>
+          <li>№18</li><li>№19</li>
+        </ul>
+      </div>
+      <div class="sprint info-stripe">
+        <div class="sprint-num">Спринт 3</div>
+        <div class="sprint-title">Поліровка</div>
+        <div class="sprint-eta">~2 дні роботи</div>
+        <ul>
+          <li>№8</li><li>№13</li><li>№14</li><li>№17</li><li>№20</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ── Footer ───────────────────────────────────── -->
+    <footer class="doc-foot">
+      <div>
+        Перевірено проти <b>WCAG 2.1 Level AA</b> та <b>ДСТУ EN 301 549:2022</b>.<br>
+        Рекомендована автоматизація: <b>axe-core</b>, <b>Lighthouse</b>, <b>NVDA</b> + <b>VoiceOver</b>.
+      </div>
+      <div style="text-align:right;">
+        Документ № A11Y-2026-01<br>
+        <b>Цифровий спорт · MVP</b>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

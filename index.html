@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Цифровий спорт — Прототип</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <style>
+    @font-face {
+      font-family: 'e-Ukraine';
+      src: url('https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/E-Ukraine-Head.ttf/180px-E-Ukraine-Head.ttf') format('truetype');
+      font-weight: 400 800;
+    }
+  </style>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #1A2B5F; font-family: 'Montserrat', system-ui, sans-serif; }
+
+    /* a11y: видимий стан фокусу клавіатури — WCAG 2.4.7 */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid #1A2B5F;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    /* На темних поверхнях (фото-обкладинка картки секції тощо) — світлий контур */
+    [data-on-dark] *:focus-visible,
+    .on-dark *:focus-visible {
+      outline-color: #fff;
+    }
+
+    /* a11y: повага до prefers-reduced-motion — WCAG 2.3.3 */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.001ms !important;
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Тонкий скрол замість повного приховування — лишаємо візуальний індикатор наявності скролу.
+       Глобальний scrollbar-width:none порушував WCAG 1.4.13. */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.18); border-radius: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    * { scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.18) transparent; }
+    /* Скрол приховуємо точково лише там, де він декоративний (горизонтальні стрічки) */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
+    /* Inline-стилі React: scrollbarWidth: 'none' → також ховаємо webkit-полоску */
+    [style*="scrollbar-width: none"]::-webkit-scrollbar,
+    [style*="scrollbar-width:none"]::-webkit-scrollbar { display: none; }
+
+    /* Stage */
+    #stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      gap: 20px;
+    }
+
+    /* App label */
+    .app-label {
+      color: rgba(255,255,255,0.45);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      font-weight: 500;
+    }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+    }
+
+    /* iOS frame override — inner content fills completely */
+    .ios-screen-content {
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* a11y: visually-hidden but available to screen readers (для <label>, описів кнопок) — WCAG 1.3.1, 3.3.2 */
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="app-label">Цифровий спорт · MVP Прототип · квітень 2026</div>
+
+    <!-- iOS Frame (auto-scales to fit viewport) -->
+    <div id="frame-root" style="transform-origin: top center;"></div>
+
+    <!-- Release Legend -->
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#22C55E"></div>Реліз 1 — Секції</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#1046C8"></div>Реліз 2 — Споруди</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#D97706"></div>Реліз 3 — Змагання</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7C3AED"></div>Реліз 4 — Дашборд</div>
+    </div>
+  </div>
+
+  <!-- Data -->
+  <script src="sport-data.js?v=15"></script>
+  <script src="sport-catalog.js?v=2"></script>
+
+  <!-- iOS Frame Component -->
+  <script type="text/babel" src="ios-frame.jsx"></script>
+
+  <!-- Screen components -->
+  <script type="text/babel" src="sport-screens-home.jsx?v=2"></script>
+  <script type="text/babel" src="sport-screens-picker.jsx?v=2"></script>
+  <script type="text/babel" src="sport-screens-rest.jsx"></script>
+  <script type="text/babel" src="sport-screens-more.jsx"></script>
+
+  <!-- Main App -->
+  <script type="text/babel" src="sport-app.jsx"></script>
+
+  <!-- Mount iOS frame with app inside -->
+  <script type="text/babel">
+    function FramedApp() {
+      return (
+        <IOSDevice width={390} height={844} dark={true}>
+          <div style={{ height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+            <SportApp />
+          </div>
+        </IOSDevice>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('frame-root')).render(<FramedApp />);
+  </script>
+</body>
+</html>
